@@ -11,13 +11,13 @@ namespace Apps.Marketo.Dtos.Content;
 public class ContentDto : IDownloadContentInput
 {
     [Display("Content ID")]
-    public string ContentId { get; set; } = string.Empty;
+    public string ContentId { get; set; }
 
     [Display("Content name")]
-    public string ContentName { get; set; } = string.Empty;
+    public string ContentName { get; set; }
 
     [Display("Content type")]
-    public string ContentType { get; set; } = string.Empty;
+    public string ContentType { get; set; }
 
     [Display("Content description")]
     public string? ContentDescription { get; set; }
@@ -32,10 +32,10 @@ public class ContentDto : IDownloadContentInput
     public DateTime UpdatedAt { get; set; }
 
     [Display("Status")]
-    public string Status { get; set; } = string.Empty;
+    public string Status { get; set; }
 
     [Display("Folder ID")]
-    public string FolderId { get; set; } = string.Empty;
+    public string FolderId { get; set; }
 
     public ContentDto(EmailEntity emailEntity)
     {

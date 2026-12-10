@@ -21,7 +21,8 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
     [BlueprintEventDefinition(BlueprintEvent.ContentCreatedOrUpdatedMultiple)]
     public async Task<PollingEventResponse<DateMemory, SearchContentResponse>> OnContentApproved(
         PollingEventRequest<DateMemory> request,
-        [PollingEventParameter] OptionalPollingContentTypeIdentifier contentTypesInput)
+        [PollingEventParameter] OptionalPollingContentTypeIdentifier contentTypesInput,
+        [PollingEventParameter] OptionalContentFolderIdentifier folderIdentifier)
     {
         return await HandlePolling<SearchContentResponse>(request, async memory =>
         {
@@ -35,7 +36,8 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
                     "/rest/asset/v1/emails.json", 
                     memory.LastInteractionDate, 
                     x => x.UpdatedAt,
-                    x => new ContentDto(x)));
+                    x => new ContentDto(x),
+                    folderIdentifier.FolderId));
             }
 
             if (contentTypesInput.ContentTypes!.Contains(ContentTypes.LandingPage))
@@ -44,7 +46,8 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
                     "/rest/asset/v1/landingPages.json", 
                     memory.LastInteractionDate,
                     x => x.UpdatedAt,
-                    x => new ContentDto(x)));
+                    x => new ContentDto(x),
+                    folderIdentifier.FolderId));
             }
 
             if (contentTypesInput.ContentTypes!.Contains(ContentTypes.Snippet))
@@ -53,7 +56,8 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
                     "/rest/asset/v1/snippets.json",
                     memory.LastInteractionDate,
                     x => x.UpdatedAt,
-                    x => new ContentDto(x)));
+                    x => new ContentDto(x),
+                    folderIdentifier.FolderId));
             }
 
             var results = await Task.WhenAll(fetchTasks);
@@ -66,15 +70,20 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
 
     private async Task<IEnumerable<ContentDto>> FetchContent<TEntity>(
         string endpoint,
-        DateTime lastInteractionDate, 
+        DateTime lastInteractionDate,
         Func<TEntity, DateTime?> dateSelector,
-        Func<TEntity, ContentDto> mapToDto)
+        Func<TEntity, ContentDto> mapToDto,
+        string? folderId)
     {
-        var request = new RestRequest(endpoint, Method.Get).AddQueryParameter("status", "approved");
+        var request = new RestRequest(endpoint).AddQueryParameter("status", "approved");
 
         var entities = await Client.Paginate<TEntity>(request);
-        var filteredEntities = entities.ApplyDateAfterFilter(lastInteractionDate, dateSelector);
+        var content = entities
+            .ApplyDateAfterFilter(lastInteractionDate, dateSelector)
+            .Select(mapToDto);
 
-        return filteredEntities.Select(mapToDto);
+        return string.IsNullOrEmpty(folderId)
+            ? content
+            : content.Where(x => x.FolderId == folderId);
     }
 }
