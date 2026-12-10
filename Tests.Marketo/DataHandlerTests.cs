@@ -1,6 +1,7 @@
 ﻿using Apps.Marketo.Constants;
 using Apps.Marketo.DataSourceHandlers;
 using Apps.Marketo.DataSourceHandlers.FolderDataHandlers;
+using Apps.Marketo.Models.Folder.Requests;
 using Apps.Marketo.Models.Identifiers;
 using Apps.Marketo.Models.Identifiers.Optional;
 using Blackbird.Applications.Sdk.Common.Dynamic;
@@ -62,7 +63,22 @@ public class DataHandlerTests : TestBase
         PrintDataHandlerResult(result);
         Assert.IsNotNull(result);
     }
+    
+    [TestMethod]
+    public async Task FolderDataHandler_ReturnsFolders()
+    {
+        // Arrange
+        var request = new GetFolderInfoRequest { };
+        var handler = new FolderDataHandler(InvocationContext, request);
 
+        // Act
+        var result = await handler.GetDataAsync(new DataSourceContext(), CancellationToken.None);
+
+        // Assert
+        PrintDataHandlerResult(result);
+        Assert.IsNotNull(result);
+    }
+    
     [TestMethod]
     public async Task LandingPageFolderDataHandler_ReturnsFolders()
     {
