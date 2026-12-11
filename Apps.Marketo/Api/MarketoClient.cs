@@ -22,23 +22,27 @@ public class MarketoClient : BlackBirdRestClient
         this.AddDefaultHeader("accept", "*/*");
     }
 
-    public async Task<IEnumerable<T>> Paginate<T>(RestRequest request)
+    public async Task<IEnumerable<T>> Paginate<T>(RestRequest request, int? maxPages = null)
     {
         int offset = 0;
         int limit = 200;
+        int timesPaginated = 0;
 
         var baseUrl = request.Resource.SetQueryParameter("maxReturn", limit.ToString());
 
         var result = new List<T>();
-        IEnumerable<T> response;
         do
         {
+            if (timesPaginated == maxPages)
+                break;
+            
             request.Resource = baseUrl.SetQueryParameter("offset", offset.ToString());
 
-            response = await ExecuteWithErrorHandling<T>(request);
+            var response = await ExecuteWithErrorHandling<T>(request);
             result.AddRange(response);
 
             offset += limit;
+            timesPaginated++;
         } while (result.Count == limit);
 
         return result;
