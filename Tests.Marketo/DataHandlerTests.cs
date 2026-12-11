@@ -178,6 +178,20 @@ public class DataHandlerTests : TestBase
         PrintDataHandlerResult(result);
         Assert.IsNotNull(result);
     }
+    
+    [TestMethod]
+    public async Task ProgramFolderDataHandler_ReturnsProgramFolders()
+    {
+        // Arrange
+        var handler = new ProgramFolderDataHandler(InvocationContext);
+
+        // Act
+        var result = await handler.GetDataAsync(new DataSourceContext(), CancellationToken.None);
+
+        // Assert
+        PrintDataHandlerResult(result);
+        Assert.IsNotNull(result);
+    }
 
     [TestMethod]
     public async Task SegmentationDataHandler_ReturnsSegmentations()
@@ -231,6 +245,34 @@ public class DataHandlerTests : TestBase
 
         // Act
         var result = await handler.GetDataAsync(new DataSourceContext(), CancellationToken.None);
+
+        // Assert
+        PrintDataHandlerResult(result);
+        Assert.IsNotNull(result);
+    }
+    
+    [TestMethod]
+    public async Task ProgramDataHandler_ReturnsPrograms()
+    {
+        // Arrange
+        var handler = new ProgramDataHandler(InvocationContext);
+
+        // Act
+        var result = await handler.GetDataAsync(new DataSourceContext { SearchString = "" }, CancellationToken.None);
+
+        // Assert
+        PrintDataHandlerResult(result);
+        Assert.IsNotNull(result);
+    }
+    
+    [TestMethod]
+    public async Task ChannelDataHandler_ReturnsChannels()
+    {
+        // Arrange
+        var handler = new ChannelDataHandler(InvocationContext);
+
+        // Act
+        var result = await handler.GetDataAsync(new DataSourceContext { SearchString = "" }, CancellationToken.None);
 
         // Assert
         PrintDataHandlerResult(result);

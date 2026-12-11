@@ -72,4 +72,10 @@ public static class FileFolderHelper
         var response = await client.ExecuteWithErrorHandlingFirst<FolderInfoDto>(request);
         return response.IsArchive;
     }
+    
+    public static string ToFolderJson(string folderId)
+    {
+        var parts = folderId.Split('_');
+        return JsonConvert.SerializeObject(new { id = int.Parse(parts[0]), type = parts[1] });
+    }
 }
