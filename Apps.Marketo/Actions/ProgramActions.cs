@@ -43,13 +43,13 @@ public class ProgramActions(InvocationContext invocationContext) : MarketoInvoca
     public async Task<ProgramDto> CreateProgram(
         [ActionParameter] ChannelIdentifier channelIdentifier,
         [ActionParameter] CreateProgramRequest input,
-        [ActionParameter] ProgramFolderIdentifier folderIdentifier)
+        [ActionParameter] MarketingFolderIdentifier folderIdentifier)
     {
         var request = new RestRequest("/rest/asset/v1/programs.json", Method.Post)
             .AddParameter("name", input.Name)
             .AddParameter("type", input.Type)
             .AddParameter("channel", channelIdentifier.ChannelName)
-            .AddParameter("folder", FileFolderHelper.ToFolderJson(folderIdentifier.FolderId));
+            .AddParameter("folder", folderIdentifier.ToFolderJson());
 
         var response = await Client.ExecuteWithErrorHandlingFirst<ProgramEntity>(request);
         return new(response);
@@ -59,11 +59,11 @@ public class ProgramActions(InvocationContext invocationContext) : MarketoInvoca
     public async Task<ProgramDto> CloneProgram(
         [ActionParameter] ProgramIdentifier programIdentifier,
         [ActionParameter] CloneProgramRequest input,
-        [ActionParameter] ProgramFolderIdentifier folderIdentifier)
+        [ActionParameter] MarketingFolderIdentifier folderIdentifier)
     {
         var request = new RestRequest($"/rest/asset/v1/program/{programIdentifier.ProgramId}/clone.json", Method.Post)
             .AddParameter("name", input.Name)
-            .AddParameter("folder", FileFolderHelper.ToFolderJson(folderIdentifier.FolderId));
+            .AddParameter("folder", folderIdentifier.ToFolderJson());
         
         var response = await Client.ExecuteWithErrorHandlingFirst<ProgramEntity>(request);
         return new(response);
@@ -80,10 +80,8 @@ public class ProgramActions(InvocationContext invocationContext) : MarketoInvoca
             .AddParameterIfNotNull("description", input.Description)
             .AddParameterIfNotNull("name", input.Name)
             .AddParameterIfNotNull("startDate", input.StartDate)
-            .AddParameterIfNotNull("endDate", input.EndDate);
-        
-        if (request.Parameters.Count == 0)
-            throw new PluginMisconfigurationException("Nothing to update. Please specify at least one field");
+            .AddParameterIfNotNull("endDate", input.EndDate)
+            .EnsureHasParameters();
 
         var response = await Client.ExecuteWithErrorHandlingFirst<ProgramEntity>(request);
         return new(response);

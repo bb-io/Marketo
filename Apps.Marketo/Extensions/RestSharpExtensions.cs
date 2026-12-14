@@ -1,5 +1,6 @@
 ﻿using RestSharp;
 using System.Globalization;
+using Blackbird.Applications.Sdk.Common.Exceptions;
 
 namespace Apps.Marketo.Extensions;
 
@@ -39,5 +40,12 @@ public static class RestSharpExtensions
             request.AddParameter(paramName, paramValue?.ToString(format, CultureInfo.InvariantCulture));
         
         return request;
+    }
+
+    public static RestRequest EnsureHasParameters(this RestRequest request)
+    {
+        return request.Parameters.Count == 0 
+            ? throw new PluginMisconfigurationException("Nothing to update. Please specify at least one field") 
+            : request;
     }
 }

@@ -180,10 +180,10 @@ public class DataHandlerTests : TestBase
     }
     
     [TestMethod]
-    public async Task ProgramFolderDataHandler_ReturnsProgramFolders()
+    public async Task MarketingFolderDataHandler_ReturnsMarketingFolders()
     {
         // Arrange
-        var handler = new ProgramFolderDataHandler(InvocationContext);
+        var handler = new MarketingFolderDataHandler(InvocationContext);
 
         // Act
         var result = await handler.GetDataAsync(new DataSourceContext(), CancellationToken.None);
@@ -270,6 +270,20 @@ public class DataHandlerTests : TestBase
     {
         // Arrange
         var handler = new ChannelDataHandler(InvocationContext);
+
+        // Act
+        var result = await handler.GetDataAsync(new DataSourceContext { SearchString = "" }, CancellationToken.None);
+
+        // Assert
+        PrintDataHandlerResult(result);
+        Assert.IsNotNull(result);
+    }
+    
+    [TestMethod]
+    public async Task CampaignDataHandler_ReturnsCampaigns()
+    {
+        // Arrange
+        var handler = new CampaignDataHandler(InvocationContext);
 
         // Act
         var result = await handler.GetDataAsync(new DataSourceContext { SearchString = "" }, CancellationToken.None);
