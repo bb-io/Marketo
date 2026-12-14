@@ -1,5 +1,6 @@
 ﻿using Apps.Marketo.Dtos;
 using Apps.Marketo.Invocables;
+using Apps.Marketo.Models.Entities.Programs;
 using Apps.Marketo.Models.Folder.Requests;
 using Apps.Marketo.Models.Folder.Responses;
 using Apps.Marketo.Models.Tags.Request;
@@ -119,7 +120,7 @@ public class FolderActions(InvocationContext invocationContext) : MarketoInvocab
     {
         var endpoint = $"/rest/asset/v1/program/{programRequest.ProgramId}.json";
         var request = new RestRequest(endpoint, Method.Get);
-        var program = await Client.ExecuteWithErrorHandlingFirst<ProgramDto>(request);
+        var program = await Client.ExecuteWithErrorHandlingFirst<ProgramEntity>(request);
         
         var tag = program.Tags.FirstOrDefault(x => x.TagType == tagTypeRequest.TagType);
         if (tag == null)

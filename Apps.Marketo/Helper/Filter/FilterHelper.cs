@@ -6,6 +6,16 @@ namespace Apps.Marketo.Helper.Filter;
 
 public static class FilterHelper
 {
+    public static IEnumerable<T> ApplyContainsFilter<T>(
+        this IEnumerable<T> items, 
+        string? contains, 
+        Func<T, string> nameSelector)
+    {
+        return string.IsNullOrWhiteSpace(contains) 
+            ? items 
+            : items.Where(x => nameSelector(x).Contains(contains, StringComparison.OrdinalIgnoreCase));
+    }
+    
     public static IEnumerable<T> ApplyNamePatternFilter<T>(
         this IEnumerable<T> items, 
         List<string>? namePatterns, 

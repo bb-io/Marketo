@@ -1,4 +1,4 @@
-﻿using Apps.Marketo.DataSourceHandlers.ProgramDataHandlers;
+﻿using Apps.Marketo.DataSourceHandlers;
 using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Dynamic;
 
@@ -7,5 +7,5 @@ namespace Apps.Marketo.Models.Identifiers;
 public class ProgramIdentifier
 {
     [Display("Program ID"), DataSource(typeof(ProgramDataHandler))]
-    public string ProgramId { get; set; }
+    public string ProgramId { get; set; } = string.Empty;
 }
