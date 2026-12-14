@@ -28,4 +28,16 @@ public static class RestSharpExtensions
             request.AddParameter(paramName, paramValue);
         return request;
     }
+
+    public static RestRequest AddParameterIfNotNull(
+        this RestRequest request,
+        string paramName,
+        DateTime? paramValue,
+        string format = "yyyy-MM-dd")
+    {
+        if (paramValue.HasValue)
+            request.AddParameter(paramName, paramValue?.ToString(format, CultureInfo.InvariantCulture));
+        
+        return request;
+    }
 }
