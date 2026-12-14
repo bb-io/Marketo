@@ -113,6 +113,24 @@ Before you can connect you need to make sure that:
 - **Create token** Create a token.
 - **Delete token** Delete a specific token.
 
+### Programs
+
+- **Search programs** Search programs using specific criteria.
+- **Get program** Get information about a specific program.
+- **Create program** Create a new program.
+- **Clone program** Clone an existing program.
+- **Update program** Update an existing program's metadata.
+- **Approve program** Approve a program. Only valid for unapproved email programs.
+
+### Campaigns
+
+- **Search campaigns** Search smart campaigns using specific criteria.
+- **Get campaign** Get information about a specific smart campaign.
+- **Create campaign** Create a new smart campaign.
+- **Clone campaign** Clone an existing smart campaign.
+- **Update campaign** Update an existing smart campaign's metadata.
+- **Activate campaign** Activate a trigger smart campaign. Batch campaigns can't be activated.
+
 ### Translation functionality (dynamic content)
 
 - Translation functionality is based on dynamic content in Marketo. This type of translation is available for emails and landing pages (last two actions specified in email and landing page sections above)

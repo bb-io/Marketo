@@ -48,7 +48,7 @@ public class ProgramTests : TestBase
             Name = "program from tests2",
             Type = "Event",
         };
-        var folderIdentifier = new ProgramFolderIdentifier { FolderId = "82_Folder" };
+        var folderIdentifier = new MarketingFolderIdentifier { FolderId = "82_Folder" };
 
         // Act
         var result = await Actions.CreateProgram(channelIdentifier, input, folderIdentifier);
@@ -67,7 +67,7 @@ public class ProgramTests : TestBase
         {
             Name = "program from tests cloned",
         };
-        var folderIdentifier = new ProgramFolderIdentifier { FolderId = "92_Folder" };
+        var folderIdentifier = new MarketingFolderIdentifier { FolderId = "92_Folder" };
 
         // Act
         var result = await Actions.CloneProgram(programIdentifier, input, folderIdentifier);

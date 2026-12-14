@@ -2,5 +2,5 @@ using Blackbird.Applications.Sdk.Common.Invocation;
 
 namespace Apps.Marketo.DataSourceHandlers.FolderDataHandlers;
 
-public class ProgramFolderDataHandler(InvocationContext invocationContext)
+public class MarketingFolderDataHandler(InvocationContext invocationContext)
     : ContentFolderDataHandler(invocationContext, new() { ContentTypes = ["Marketing Folder"] });
