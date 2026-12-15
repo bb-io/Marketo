@@ -21,13 +21,13 @@ public class EmailDto(EmailEntity emailEntity)
     public DateTime UpdatedAt { get; set; } = emailEntity.UpdatedAt;
 
     [Display("Folder ID")]
-    public string FolderId { get; set; } = emailEntity.Folder.GetCompositeId();
+    public string? FolderId { get; set; } = emailEntity.Folder?.GetCompositeId();
 
     [Display("Sender email")]
-    public string SenderEmail { get; set; } = emailEntity.FromEmail.Value;
+    public string? SenderEmail { get; set; } = emailEntity.FromEmail?.Value;
 
     [Display("Sender name")]
-    public string SenderName { get; set; } = emailEntity.FromName.Value;
+    public string? SenderName { get; set; } = emailEntity.FromName?.Value;
 
     [Display("Operational")]
     public bool Operational { get; set; } = emailEntity.Operational;
@@ -36,13 +36,13 @@ public class EmailDto(EmailEntity emailEntity)
     public bool PublishToMSI { get; set; } = emailEntity.PublishToMSI;
 
     [Display("Reply email")]
-    public string ReplyEmail { get; set; } = emailEntity.ReplyEmail.Value;
+    public string? ReplyEmail { get; set; } = emailEntity.ReplyEmail?.Value;
 
     [Display("Email status")]
     public string Status { get; set; } = emailEntity.Status;
 
     [Display("Email subject")]
-    public string? Subject { get; set; } = !string.IsNullOrEmpty(emailEntity.Subject.Value) ? emailEntity.Subject.Value : null;
+    public string? Subject { get; set; } = !string.IsNullOrEmpty(emailEntity.Subject?.Value) ? emailEntity.Subject.Value : null;
 
     [Display("Email preheader")]
     public string? PreHeader { get; set; } = emailEntity.PreHeader;
@@ -69,5 +69,5 @@ public class EmailDto(EmailEntity emailEntity)
     public bool AutoCopyToText { get; set; } = emailEntity.AutoCopyToText;
 
     [Display("CC Fields")]
-    public List<string> CCFields { get; set; } = emailEntity.CCFields.Select(x => x.DisplayName).ToList();
+    public List<string> CCFields { get; set; } = emailEntity.CCFields?.Select(x => x.DisplayName).ToList() ?? [];
 }

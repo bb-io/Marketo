@@ -27,6 +27,28 @@ public class EmailActions(InvocationContext invocationContext, IFileManagementCl
 {
     private readonly ContentServiceFactory _factory = new(invocationContext, fileManagementClient);
 
+    [Action("Create email from template", Description = "Create a new email using an existing email template.")]
+    public async Task<EmailDto> CreateEmailFromTemplate(
+        [ActionParameter] CreateEmailRequest input,
+        [ActionParameter] EmailTemplateIdentifier template,
+        [ActionParameter] MarketingFolderIdentifier folder)
+    {
+        var request = new RestRequest("/rest/asset/v1/emails.json", Method.Post)
+            .AddParameter("name", input.Name)
+            .AddParameter("template", template.EmailTemplateId)
+            .AddParameter("folder", folder.ToFolderJson())
+            .AddParameterIfNotNull("description", input.Description)
+            .AddParameterIfNotNull("subject", input.Subject)
+            .AddParameterIfNotNull("fromName", input.SenderName)
+            .AddParameterIfNotNull("fromEmail", input.SenderEmail)
+            .AddParameterIfNotNull("replyEmail", input.ReplyEmail)
+            .AddParameterIfNotNull("operational", input.Operational?.ToString().ToLowerInvariant())
+            .AddParameterIfNotNull("isOpenTrackingDisabled", input.DisableOpenTracking?.ToString().ToLowerInvariant());
+
+        var result = await Client.ExecuteWithErrorHandlingFirst<EmailEntity>(request);
+        return new(result);
+    }
+
     [Action("Search emails", Description = "Search emails using specific criteria")]
     public async Task<SearchEmailsResponse> ListEmails([ActionParameter] SearchEmailsRequest input)
     {
