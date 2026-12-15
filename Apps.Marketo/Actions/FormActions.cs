@@ -26,6 +26,48 @@ public class FormActions(InvocationContext invocationContext, IFileManagementCli
 {
     private readonly ContentServiceFactory _factory = new(invocationContext, fileManagementClient);
 
+    [Action("Create form", Description = "Create a new form in a specified folder or program.")]
+    public async Task<FormDto> CreateForm([ActionParameter] CreateFormRequest input,
+        [ActionParameter] FormFolderIdentifier folder)
+    {
+        var request = BuildCreateFormRequest(input, folder);
+        var result = await Client.ExecuteWithErrorHandlingFirst<FormEntity>(request);
+        return new(result);
+    }
+
+    internal static RestRequest BuildCreateFormRequest(CreateFormRequest input, FormFolderIdentifier folder) =>
+        new RestRequest("/rest/asset/v1/forms.json", Method.Post)
+            .AddParameter("name", input.Name)
+            .AddParameter("folder", folder.ToFolderJson())
+            .AddParameterIfNotNull("description", input.Description)
+            .AddParameterIfNotNull("language", input.Language)
+            .AddParameterIfNotNull("locale", input.Locale)
+            .AddParameterIfNotNull("theme", input.Theme)
+            .AddParameterIfNotNull("labelPosition", input.LabelPosition)
+            .AddParameterIfNotNull("fontFamily", input.FontFamily)
+            .AddParameterIfNotNull("fontSize", input.FontSize)
+            .AddParameterIfNotNull("progressiveProfiling", input.ProgressiveProfiling?.ToString().ToLowerInvariant());
+
+    [Action("Clone form", Description = "Clone an existing form into a specified folder or program.")]
+    public async Task<FormDto> CloneForm([ActionParameter] FormIdentifier source,
+        [ActionParameter] CloneFormRequest input, [ActionParameter] FormFolderIdentifier folder)
+    {
+        var request = new RestRequest($"/rest/asset/v1/form/{source.FormId}/clone.json", Method.Post)
+            .AddParameter("name", input.Name)
+            .AddParameter("folder", folder.ToFolderJson())
+            .AddParameterIfNotNull("description", input.Description);
+        var result = await Client.ExecuteWithErrorHandlingFirst<FormEntity>(request);
+        return new(result);
+    }
+
+    [Action("Approve form draft", Description = "Approve the current draft of a specific form.")]
+    public async Task<FormDto> ApproveFormDraft([ActionParameter] FormIdentifier input)
+    {
+        var request = new RestRequest($"/rest/asset/v1/form/{input.FormId}/approveDraft.json", Method.Post);
+        var result = await Client.ExecuteWithErrorHandlingFirst<FormEntity>(request);
+        return new(result);
+    }
+
     [Action("Get form", Description = "Get information of a specific form")]
     public async Task<FormDto> GetForm([ActionParameter] FormIdentifier input)
     {
