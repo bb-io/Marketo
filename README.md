@@ -96,6 +96,10 @@ Before you can connect you need to make sure that:
 - **Update form metadata** Update metadata of a specific form.
 - **Download form content** Download content of a specific form.
 - **Upload form content** Upload content of a specific form.
+- **Create form** Create a new form in a specified folder or program.
+- **Clone form** Clone an existing form into a specified folder or program.
+- **Add field to form** Add an existing Marketo field to a form.
+- **Approve form draft** Approve the current draft of a specific form.
 
 ### Snippets
 

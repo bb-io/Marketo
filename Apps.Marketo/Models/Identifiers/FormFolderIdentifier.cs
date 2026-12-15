@@ -1,0 +1,14 @@
+using Apps.Marketo.DataSourceHandlers.FolderDataHandlers;
+using Apps.Marketo.Helper.FileFolder;
+using Blackbird.Applications.Sdk.Common;
+using Blackbird.Applications.Sdk.Common.Dynamic;
+
+namespace Apps.Marketo.Models.Identifiers;
+
+public class FormFolderIdentifier
+{
+    [Display("Folder ID"), DataSource(typeof(FormFolderDataHandler))]
+    public string FolderId { get; set; } = string.Empty;
+
+    public string ToFolderJson() => FileFolderHelper.ToFolderJson(FolderId);
+}
