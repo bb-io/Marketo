@@ -37,6 +37,7 @@ Before you can connect you need to make sure that:
 
 - **Search emails** Search emails using specific criteria.
 - **Get email** Get information about a specific email.
+- **Create email from template** Create a new email using an existing email template.
 - **Update email metadata** Update metadata of a specific email.
 - **Get email content** Get content of a specific email.
 - **Delete email** Delete a specific email.
