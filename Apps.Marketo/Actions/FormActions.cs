@@ -1,5 +1,9 @@
 ﻿using Apps.Marketo.Constants;
 using Apps.Marketo.Dtos.Form;
+using Apps.Marketo.Dtos;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using System.Globalization;
 using Apps.Marketo.Extensions;
 using Apps.Marketo.Helper.FileFolder;
 using Apps.Marketo.Helper.Filter;
@@ -25,6 +29,34 @@ public class FormActions(InvocationContext invocationContext, IFileManagementCli
     : MarketoInvocable(invocationContext)
 {
     private readonly ContentServiceFactory _factory = new(invocationContext, fileManagementClient);
+
+    [Action("Add field to form", Description = "Add an existing Marketo field to a form and configure its display properties.")]
+    public async Task<AddFormFieldResponse> AddFieldToForm([ActionParameter] FormIdentifier form, [ActionParameter] AddFormFieldRequest input)
+    {
+        var field = await Client.ExecuteWithErrorHandlingFirst<FormFieldDto>(BuildAddFieldRequest(form, input));
+        return new AddFormFieldResponse(form.FormId, field);
+    }
+
+    internal static RestRequest BuildAddFieldRequest(FormIdentifier form, AddFormFieldRequest input)
+    {
+        var request = new RestRequest($"/rest/asset/v1/form/{form.FormId}/fields.json", Method.Post)
+            .AddParameter("fieldId", input.FieldId)
+            .AddParameterIfNotNull("label", input.Label)
+            .AddParameterIfNotNull("dataType", input.DataType)
+            .AddParameterIfNotNull("required", input.Required?.ToString().ToLowerInvariant())
+            .AddParameterIfNotNull("hintText", input.HintText)
+            .AddParameterIfNotNull("defaultValue", input.DefaultValue)
+            .AddParameterIfNotNull("validationMessage", input.ValidationMessage)
+            .AddParameterIfNotNull("maxLength", input.MaxLength?.ToString(CultureInfo.InvariantCulture))
+            .AddParameterIfNotNull("fieldWidth", input.FieldWidth?.ToString(CultureInfo.InvariantCulture))
+            .AddParameterIfNotNull("minValue", input.MinValue?.ToString(CultureInfo.InvariantCulture))
+            .AddParameterIfNotNull("maxValue", input.MaxValue?.ToString(CultureInfo.InvariantCulture))
+            .AddParameterIfNotNull("formPrefill", input.FormPrefill?.ToString().ToLowerInvariant());
+        if (input.Values != null)
+            request.AddParameter("values", JsonConvert.SerializeObject(input.Values, new JsonSerializerSettings
+            { ContractResolver = new CamelCasePropertyNamesContractResolver(), NullValueHandling = NullValueHandling.Ignore }));
+        return request;
+    }
 
     [Action("Create form", Description = "Create a new form in a specified folder or program.")]
     public async Task<FormDto> CreateForm([ActionParameter] CreateFormRequest input,

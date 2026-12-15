@@ -14,6 +14,37 @@ namespace Tests.Marketo;
 public class FormManagementTests
 {
     [TestMethod]
+    public void AddFieldRequestPreservesDefaultsAndExplicitValues()
+    {
+        var form = new FormIdentifier { FormId = "123" };
+        var request = FormActions.BuildAddFieldRequest(form, new AddFormFieldRequest { FieldId = "Company" });
+        Assert.AreEqual("/rest/asset/v1/form/123/fields.json", request.Resource);
+        Assert.AreEqual(1, request.Parameters.Count);
+        Assert.AreEqual("Company", request.Parameters.Single().Value);
+
+        request = FormActions.BuildAddFieldRequest(form, new AddFormFieldRequest
+        {
+            FieldId = "CustomField", Label = "Custom", Required = false, FormPrefill = false,
+            MinValue = 0, MaxLength = 0, HintText = "Hint", ValidationMessage = "Invalid",
+            Values = new[] { new SelectLabelValue { Label = "One", Value = "1", IsDefault = false, Selected = true } }
+        });
+        Assert.AreEqual("false", request.Parameters.Single(x => x.Name == "required").Value);
+        Assert.AreEqual("false", request.Parameters.Single(x => x.Name == "formPrefill").Value);
+        Assert.AreEqual("0", request.Parameters.Single(x => x.Name == "minValue").Value);
+        Assert.AreEqual("0", request.Parameters.Single(x => x.Name == "maxLength").Value);
+        Assert.AreEqual("[{\"label\":\"One\",\"value\":\"1\",\"isDefault\":false,\"selected\":true}]", request.Parameters.Single(x => x.Name == "values").Value);
+    }
+
+    [TestMethod]
+    public void AddedFieldResponseMapsFieldIdAndChoices()
+    {
+        var field = JsonConvert.DeserializeObject<FormFieldDto>("{\"id\":\"Company\",\"label\":\"Company\",\"fieldMetaData\":{\"values\":[{\"label\":\"One\",\"value\":\"1\"}]}}")!;
+        var response = new Apps.Marketo.Models.Forms.Responses.AddFormFieldResponse("123", field);
+        Assert.AreEqual("123", response.FormId);
+        Assert.AreEqual("Company", response.FieldId);
+        Assert.AreEqual("1", response.Values!.Single().Value);
+    }
+    [TestMethod]
     public void CreateRequestPreservesDefaultsAndSerializesOptionalValues()
     {
         var folder = new FormFolderIdentifier { FolderId = "456_Program" };
