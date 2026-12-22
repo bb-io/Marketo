@@ -150,28 +150,29 @@ Before you can connect you need to make sure that:
 
 ### Emails
 
-- **On emails created or updated**
+- **On email created or updated** Triggered when an email is created or updated.
 
 ### Email templates
 
-- **On email templates created or updated**
+- **On email template created or updated** Triggered when an email template is created or updated.
 
 ### Snippets
 
-- **On snippets created or updated**
+- **On snippet created or updated** Triggered when a snippet is created or updated.
 
 ### Forms
 
-- **On forms created or updated**
+- **On form created or updated** Triggered when a form is created or updated.
 
 ### Landing pages
-- **On landing pages created or updated**
+
+- **On landing page created or updated** Triggered when a landing page is created or updated.
 
 ### Content
 
-> Note: These events support 3 different content types: emails, snippets and landing pages. Forms are not supported
+> Note: This event supports 3 different content types: emails, snippets and landing pages. Forms are not supported.
 
-- **On content approved**
+- **On content approved** Triggered when an email, a snippet or a landing page is approved.
 
 ## HTML features
 
