@@ -1,7 +1,7 @@
 ﻿using RestSharp;
 using Apps.Marketo.Dtos;
 using Apps.Marketo.Polling.Models.Memories;
-using Apps.Marketo.Models.EmailTemplates.Response;
+using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Blackbird.Applications.Sdk.Common.Invocation;
 
@@ -10,20 +10,14 @@ namespace Apps.Marketo.Polling;
 [PollingEventList("Email templates")]
 public class EmailTemplatePollingList(InvocationContext invocationContext) : BasePollingList(invocationContext)
 {
-    [PollingEvent("On email templates created or updated", "On any email templates are created or updated")]
-    public async Task<PollingEventResponse<DateMemory, ListEmailTemplatesResponse>> OnEmailTemplatesCreatedOrUpdated(
-        PollingEventRequest<DateMemory> request)
+    [MultipleEvents, PollingEvent("On email template created or updated", "Triggered when an email template is created or updated")]
+    public async Task<PollingEventResponse<DateAndProcessedIdsMemory, List<EmailTemplateDto>>> OnEmailTemplatesCreatedOrUpdated(
+        PollingEventRequest<DateAndProcessedIdsMemory> request)
     {
-        return await HandlePolling<ListEmailTemplatesResponse>(request, async memory =>
+        return await HandlePolling(request, async () =>
         {
-            var endpoint = "/rest/asset/v1/emailTemplates.json";
-            var request = new RestRequest(endpoint, Method.Get);
-            var response = await Client.Paginate<EmailTemplateDto>(request);
-
-            var templates = response
-                .Where(x => x.CreatedAt >= memory.LastInteractionDate || x.UpdatedAt >= memory.LastInteractionDate)
-                .ToList();
-            return new(templates);
-        }, result => result.EmailTemplates.Count != 0);
+            var restRequest = new RestRequest("/rest/asset/v1/emailTemplates.json");
+            return await Client.Paginate<EmailTemplateDto>(restRequest);
+        }, x => x.UpdatedAt, x => x.Id.ToString());
     }
 }

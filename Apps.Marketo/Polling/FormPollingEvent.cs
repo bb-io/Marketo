@@ -1,30 +1,25 @@
 ﻿using RestSharp;
-using Apps.Marketo.Models.Forms.Responses;
 using Apps.Marketo.Polling.Models.Memories;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Blackbird.Applications.Sdk.Common.Invocation;
 using Apps.Marketo.Models.Entities.Form;
 using Apps.Marketo.Dtos.Form;
+using Blackbird.Applications.Sdk.Common;
 
 namespace Apps.Marketo.Polling;
 
 [PollingEventList("Forms")]
 public class FormPollingEvent(InvocationContext invocationContext) : BasePollingList(invocationContext)
 {
-    [PollingEvent("On forms created or updated", "On any forms are created or updated")]
-    public async Task<PollingEventResponse<DateMemory, SearchFormsResponse>> OnFormsCreatedOrUpdated(
-        PollingEventRequest<DateMemory> request)
+    [MultipleEvents, PollingEvent("On form created or updated", "Triggered when a form is created or updated")]
+    public async Task<PollingEventResponse<DateAndProcessedIdsMemory, List<FormDto>>> OnFormsCreatedOrUpdated(
+        PollingEventRequest<DateAndProcessedIdsMemory> request)
     {
-        return await HandlePolling<SearchFormsResponse>(request, async memory =>
+        return await HandlePolling(request, async () =>
         {
-            var endpoint = "/rest/asset/v1/forms.json";
-            var request = new RestRequest(endpoint, Method.Get);
-            var response = await Client.Paginate<FormEntity>(request);
-
-            var forms = response
-                .Where(x => x.CreatedAt >= memory.LastInteractionDate || x.UpdatedAt >= memory.LastInteractionDate)
-                .ToList();
-            return new(forms.Select(x => new FormDto(x)).ToList());
-        }, result => result.Forms.Count != 0);
+            var restRequest = new RestRequest("/rest/asset/v1/forms.json");
+            var forms = await Client.Paginate<FormEntity>(restRequest);
+            return forms.Select(x => new FormDto(x));
+        }, x => x.UpdatedAt, x => x.Id);
     }
 }
