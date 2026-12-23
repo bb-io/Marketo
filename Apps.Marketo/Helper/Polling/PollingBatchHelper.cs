@@ -4,7 +4,7 @@ namespace Apps.Marketo.Helper.Polling;
 
 public static class PollingBatchHelper
 {
-    private const int MaxBatchSize = 100;
+    private const int MaxBatchSize = 1;
     
     public static (List<T> Batch, DateAndProcessedIdsMemory Memory) TakeNextBatch<T>(
         IEnumerable<T> items,
