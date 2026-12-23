@@ -31,6 +31,7 @@ public class MarketoClient : BlackBirdRestClient
         var baseUrl = request.Resource.SetQueryParameter("maxReturn", limit.ToString());
 
         var result = new List<T>();
+        int pageCount;
         do
         {
             if (timesPaginated == maxPages)
@@ -39,11 +40,13 @@ public class MarketoClient : BlackBirdRestClient
             request.Resource = baseUrl.SetQueryParameter("offset", offset.ToString());
 
             var response = await ExecuteWithErrorHandling<T>(request);
-            result.AddRange(response);
+            var page = response.ToList();
+            result.AddRange(page);
 
+            pageCount = page.Count;
             offset += limit;
             timesPaginated++;
-        } while (result.Count == limit);
+        } while (pageCount == limit);
 
         return result;
     }

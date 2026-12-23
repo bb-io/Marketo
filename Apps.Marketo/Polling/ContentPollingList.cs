@@ -1,7 +1,5 @@
 ﻿using Apps.Marketo.Constants;
 using Apps.Marketo.Dtos.Content;
-using Apps.Marketo.Helper.Filter;
-using Apps.Marketo.Models.Content.Response;
 using Apps.Marketo.Models.Entities.Email;
 using Apps.Marketo.Models.Entities.LandingPage;
 using Apps.Marketo.Models.Entities.Snippet;
@@ -10,6 +8,7 @@ using Apps.Marketo.Polling.Models.Memories;
 using Blackbird.Applications.Sdk.Common.Invocation;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Blackbird.Applications.SDK.Blueprints;
+using Blackbird.Applications.Sdk.Common;
 using RestSharp;
 
 namespace Apps.Marketo.Polling;
@@ -17,14 +16,14 @@ namespace Apps.Marketo.Polling;
 [PollingEventList("Content")]
 public class ContentPollingList(InvocationContext invocationContext) : BasePollingList(invocationContext)
 {
-    [PollingEvent("On content approved", "On emails, snippets and landing pages approved")]
-    [BlueprintEventDefinition(BlueprintEvent.ContentCreatedOrUpdatedMultiple)]
-    public async Task<PollingEventResponse<DateMemory, SearchContentResponse>> OnContentApproved(
-        PollingEventRequest<DateMemory> request,
+    [MultipleEvents, PollingEvent("On content approved", "Triggered when an email, a snippet or a landing page is approved")]
+    [BlueprintEventDefinition(BlueprintEvent.ContentCreatedOrUpdated)]
+    public async Task<PollingEventResponse<DateAndProcessedIdsMemory, List<ContentDto>>> OnContentApproved(
+        PollingEventRequest<DateAndProcessedIdsMemory> request,
         [PollingEventParameter] OptionalPollingContentTypeIdentifier contentTypesInput,
         [PollingEventParameter] OptionalContentFolderIdentifier folderIdentifier)
     {
-        return await HandlePolling<SearchContentResponse>(request, async memory =>
+        return await HandlePolling(request, async () =>
         {
             contentTypesInput.ApplyDefaultValues();
 
@@ -33,9 +32,7 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
             if (contentTypesInput.ContentTypes!.Contains(ContentTypes.Email))
             {
                 fetchTasks.Add(FetchContent<EmailEntity>(
-                    "/rest/asset/v1/emails.json", 
-                    memory.LastInteractionDate, 
-                    x => x.UpdatedAt,
+                    "/rest/asset/v1/emails.json",
                     x => new ContentDto(x),
                     folderIdentifier.FolderId));
             }
@@ -43,9 +40,7 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
             if (contentTypesInput.ContentTypes!.Contains(ContentTypes.LandingPage))
             {
                 fetchTasks.Add(FetchContent<LandingPageEntity>(
-                    "/rest/asset/v1/landingPages.json", 
-                    memory.LastInteractionDate,
-                    x => x.UpdatedAt,
+                    "/rest/asset/v1/landingPages.json",
                     x => new ContentDto(x),
                     folderIdentifier.FolderId));
             }
@@ -54,33 +49,24 @@ public class ContentPollingList(InvocationContext invocationContext) : BasePolli
             {
                 fetchTasks.Add(FetchContent<SnippetEntity>(
                     "/rest/asset/v1/snippets.json",
-                    memory.LastInteractionDate,
-                    x => x.UpdatedAt,
                     x => new ContentDto(x),
                     folderIdentifier.FolderId));
             }
 
             var results = await Task.WhenAll(fetchTasks);
-
-            var contentList = results.SelectMany(x => x).ToList();
-            return new(contentList);
-        },
-        result => result.Items.Count != 0);
+            return results.SelectMany(x => x);
+        }, x => x.UpdatedAt, x => $"{x.ContentType}:{x.ContentId}");
     }
 
     private async Task<IEnumerable<ContentDto>> FetchContent<TEntity>(
         string endpoint,
-        DateTime lastInteractionDate,
-        Func<TEntity, DateTime?> dateSelector,
         Func<TEntity, ContentDto> mapToDto,
         string? folderId)
     {
         var request = new RestRequest(endpoint).AddQueryParameter("status", "approved");
 
         var entities = await Client.Paginate<TEntity>(request);
-        var content = entities
-            .ApplyDateAfterFilter(lastInteractionDate, dateSelector)
-            .Select(mapToDto);
+        var content = entities.Select(mapToDto);
 
         return string.IsNullOrEmpty(folderId)
             ? content

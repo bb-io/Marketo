@@ -1,30 +1,25 @@
 ﻿using RestSharp;
-using Apps.Marketo.Models.Snippets.Response;
 using Apps.Marketo.Polling.Models.Memories;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Blackbird.Applications.Sdk.Common.Invocation;
 using Apps.Marketo.Models.Entities.Snippet;
 using Apps.Marketo.Dtos.Snippet;
+using Blackbird.Applications.Sdk.Common;
 
 namespace Apps.Marketo.Polling;
 
 [PollingEventList("Snippets")]
 public class SnippetPollingList(InvocationContext invocationContext) : BasePollingList(invocationContext)
 {
-    [PollingEvent("On snippets created or updated", "On any snippets are created or updated")]
-    public async Task<PollingEventResponse<DateMemory, SearchSnippetsResponse>> OnSnippetsCreatedOrUpdated(
-        PollingEventRequest<DateMemory> request)
+    [MultipleEvents, PollingEvent("On snippet created or updated", "Triggered when a snippet is created or updated")]
+    public async Task<PollingEventResponse<DateAndProcessedIdsMemory, List<SnippetDto>>> OnSnippetsCreatedOrUpdated(
+        PollingEventRequest<DateAndProcessedIdsMemory> request)
     {
-        return await HandlePolling<SearchSnippetsResponse>(request, async memory =>
+        return await HandlePolling(request, async () =>
         {
-            var endpoint = "/rest/asset/v1/snippets.json";
-            var request = new RestRequest(endpoint, Method.Get);
-            var response = await Client.Paginate<SnippetEntity>(request);
-
-            var snippets = response
-                .Where(x => x.CreatedAt >= memory.LastInteractionDate || x.UpdatedAt >= memory.LastInteractionDate)
-                .ToList();
-            return new(snippets.Select(x => new SnippetDto(x)).ToList());
-        }, result => result.Snippets.Count != 0);
+            var restRequest = new RestRequest("/rest/asset/v1/snippets.json");
+            var snippets = await Client.Paginate<SnippetEntity>(restRequest);
+            return snippets.Select(x => new SnippetDto(x));
+        }, x => x.UpdatedAt, x => x.Id);
     }
 }

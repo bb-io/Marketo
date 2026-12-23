@@ -14,8 +14,8 @@ public class ContentPollingTests : TestBase
     {
 		// Arrange
 		var polling = new ContentPollingList(InvocationContext);
-		var memory = new DateMemory { LastInteractionDate = new DateTime(2026, 03, 09, 9, 0, 0, DateTimeKind.Utc) };
-		var pollingRequest = new PollingEventRequest<DateMemory> { Memory = memory };
+		var memory = new DateAndProcessedIdsMemory { LastInteractionDate = new DateTime(2026, 03, 09, 9, 0, 0, DateTimeKind.Utc) };
+		var pollingRequest = new PollingEventRequest<DateAndProcessedIdsMemory> { Memory = memory };
         var contentTypes = new OptionalPollingContentTypeIdentifier { };
         var folderIdentifier = new OptionalContentFolderIdentifier { FolderId = "21_Folder" };
 
@@ -23,7 +23,7 @@ public class ContentPollingTests : TestBase
         var result = await polling.OnContentApproved(pollingRequest, contentTypes, folderIdentifier);
         
         // Assert
-        Console.WriteLine($"Count: {result.Result?.Items.Count}");
+        Console.WriteLine($"Count: {result.Result?.Count}");
         PrintJsonResult(result);
         Assert.IsNotNull(result);
     }
